@@ -12,7 +12,7 @@ A secret must **never** appear in: Claude's conversation context, the MCP protoc
 ## Five Enforcement Mechanisms
 
 **1. Pre-resolution allowlist check**
-Before any secret is resolved, Grille checks whether the calling tool is authorized for that secret pattern. A prompt injection calling `sql_query` cannot resolve a secret that `sql_query` isn't allowed to use. The confused-deputy attack surface is zero.
+Before any secret is resolved, Grille checks whether the calling tool is authorized for that secret pattern. A prompt injection calling `sql_query` cannot resolve a secret that `sql_query` isn't allowed to use. This limits what an injected instruction can reach; it does not make an allowed tool safe to misuse.
 
 **2. `Zeroizing<Vec<u8>>` storage**
 Secret bytes are stored as `Zeroizing<Vec<u8>>` — memory is zeroed on drop. A `String` may be copied on heap reallocation before the old copy is zeroed; raw bytes do not. The `SecretValue` type has no `Debug` or `Display` impl — it cannot appear in logs or panics.

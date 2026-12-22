@@ -13,7 +13,7 @@ Grille's Docker tools call the Docker CLI via subprocess (not the Docker Engine 
 
 - `docker_ps` — List containers with status, ports, and uptime.
 - `docker_logs` — Fetch container log output. Supports `tail` (line count) parameter.
-- `docker_inspect` — Full container details: image, mounts, network, health status, environment.
+- `docker_inspect` — Full container details: status, start time, image, ports, mounts, health check. Environment variables are not returned.
 - `docker_images` — List local images with tag and size.
 - `docker_stats` — CPU and memory snapshot for running containers.
 - `docker_start` — Start a stopped container.
@@ -36,21 +36,21 @@ Grille's Docker tools call the Docker CLI via subprocess (not the Docker Engine 
 **Bring up a Compose stack:**
 ```
 grille:docker_compose_up
-  project_dir="C:\\dev\\grille-demo"
+  compose_file="C:\\dev\\grille-demo\\docker-compose.yml"
   services=["postgres", "api"]    ← omit for all services
 ```
 
 **Tail recent logs for debugging:**
 ```
 grille:docker_logs
-  container="rekn-postgres"
+  container="myapp-postgres"
   tail=50
 ```
 
 **Execute a command inside a container:**
 ```
 grille:docker_exec
-  container="rekn-postgres"
+  container="myapp-postgres"
   command="psql"
   args=["-U", "postgres", "-c", "SELECT count(*) FROM users;"]
 ```
@@ -60,14 +60,16 @@ flags, `-c "..."` expressions, and multi-part arguments all work without any ext
 **Restart a single service after a config change:**
 ```
 grille:docker_compose_restart
-  project_dir="C:\\dev\\rekn"
+  compose_file="C:\\dev\\myapp\\docker-compose.yml"
   services=["api"]
 ```
 
 ## Constraints
 
+- **Empty lists mean nothing is allowed.** A container must be on `docker_allowed_containers` (`"*"` = all). A Compose file must be on `docker_allowed_compose_files` and inside `fs_allowed_paths`. If a call is refused, tell the user which list to edit.
+- **Only the named Compose file is used.** `compose.override.yaml` is not loaded.
 - **Do not use `$` characters in passwords passed to Docker Compose.** Docker Compose performs variable interpolation on `$` in `.env` files and inline values. A password like `P@ss$word` will have `$word` expanded (likely to empty string), silently corrupting the credential. Use alphanumeric passwords in all Compose-managed environments.
-- **`docker_exec` allowlist covers the executable only.** Each container's permitted executables are configured in `grille.toml` under `docker_exec_allowed`. Args are unrestricted — any flags or `-c "..."` expressions valid for that executable work as-is. Check `grille.toml` or `grille_info` for configured allowlists.
+- **`docker_exec` allowlist covers the executable only.** Each container's permitted executables are configured in `grille.toml` under `docker_exec_allowed`. Args are unrestricted — any flags or `-c "..."` expressions valid for that executable work as-is. `sh` or `bash` on the list can run anything in that container.
 - **`docker_compose_up` always runs detached.** There is no interactive or attached mode. Log output is accessible via `docker_logs` after startup.
 - **Do not attempt Docker Engine API calls directly.** Grille's Docker module uses the Docker CLI (`docker.exe`) via subprocess. A native Docker Engine API module is deferred pending demand. All current tools are CLI-backed.
 - **`docker_stop` is graceful — it sends SIGTERM and waits.** For containers that are hung and not responding to SIGTERM, use `docker_inspect` first to understand state. Forced kill is not exposed in v1.
@@ -78,16 +80,16 @@ grille:docker_compose_restart
 **Example 1: Verify the database is healthy before running migrations**
 ```
 grille:docker_ps
-→ Confirm rekn-postgres is "Up X minutes (healthy)"
+→ Confirm myapp-postgres is "Up X minutes (healthy)"
 
 grille:docker_exec
-  container="rekn-postgres"
+  container="myapp-postgres"
   command="pg_isready"
   args=["-U", "postgres"]
 → "localhost:5432 - accepting connections"
 
 grille:sql_query
-  connection="rekn"
+  connection="myapp"
   query="SELECT version()"
 → Proceed with migrations
 ```
@@ -95,16 +97,16 @@ grille:sql_query
 **Example 2: Debug a failing API container**
 ```
 grille:docker_compose_ps
-  project_dir="C:\\dev\\rekn"
+  compose_file="C:\\dev\\myapp\\docker-compose.yml"
 → Identify which service is in "Exit 1" state
 
 grille:docker_logs
-  container="rekn-api"
+  container="myapp-api"
   tail=100
 → Read error output to diagnose
 
 grille:docker_compose_restart
-  project_dir="C:\\dev\\rekn"
+  compose_file="C:\\dev\\myapp\\docker-compose.yml"
   services=["api"]
 → Restart after fix
 ```

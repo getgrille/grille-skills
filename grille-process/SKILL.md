@@ -55,14 +55,15 @@ grille:process_run
 
 - **Do not attempt to use `cmd.exe`, `powershell.exe` (5.1), `wscript.exe`, `cscript.exe`, `mshta.exe`, `regsvr32.exe`, `rundll32.exe`, `certutil.exe`, or `msiexec.exe`.** These LOLBins are hardcoded denials in Grille — they cannot be unblocked by any configuration. Use `ps_run` for PowerShell 7 (`pwsh.exe`) cmdlets instead.
 - **Do not omit the `.exe` or `.cmd` extension.** Grille spawns executables via `tokio::process::Command` without a shell. Shell extension resolution (`.cmd`, `.bat`, `.ps1`) does not apply. The extension must be explicit.
-- **Do not attempt `git push` via Grille.** Git push requires SSH agent access, which is inaccessible from a Grille subprocess context. Push manually from a terminal.
-
-⛔ **`git push` cannot work via Grille. STOP — push manually from a terminal window.**
+- **To push, use the git module's `git_push`** (grille-git skill): it shows what will be pushed and asks first.
+- **`env_vars` needs `process_env_allowed`.** Each variable name must be on that list; `PATH`, `PATHEXT`, `COMSPEC`, `SYSTEMROOT` and `WINDIR` can never be set.
+- **A bare name means the program on Grille's `PATH`.** A file of the same name elsewhere is refused unless its full path is on `process_allowed`.
+- **Interpreters and build tools run any code with the user's rights** (`python.exe`, `node.exe`, `npm.cmd`, `pwsh.exe`; `cargo`, `dotnet`, `make`). Never use one to do something another Grille tool refused.
 - **Do not use `process_run` for PowerShell cmdlets.** Use `ps_run` (the powershell module). `process_run` has `powershell.exe` on its LOLBin deny list.
 
 ⛔ **For PowerShell cmdlets, STOP — use `ps_run` via the grille-powershell skill. Calling `process_run` with `powershell.exe` is a hardcoded denial and will always fail.**
 - **Executable must be in `process_allowed` in `grille.toml`.** If a binary is not in the allowlist, the call is denied and logged. Check `grille_info` or `grille.toml` to see the current allowlist.
-- **Arguments are passed as a list, never shell-concatenated.** Do not construct shell pipelines or use shell metacharacters (`|`, `>`, `&&`). Each argument is a discrete array element.
+- **Arguments are passed as a list.** There is no shell, except that Windows runs `.cmd` files through `cmd.exe`. Do not construct shell pipelines or use shell metacharacters (`|`, `>`, `&&`). Each argument is a discrete array element.
 
 ## Examples
 
@@ -86,5 +87,5 @@ grille:process_run
 
 → Review modified/untracked files
 → Follow with: git.exe add / git.exe commit
-→ Push manually from terminal (SSH agent not accessible via Grille)
+→ Push with git_push, or from a terminal
 ```

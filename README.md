@@ -1,6 +1,6 @@
 # grille-skills
 
-**19 skills for every Grille module. Works with Claude Code, Codex CLI, Cursor, Gemini CLI, and Windsurf.**
+**23 skills for Grille's modules. Works with Claude Code, Codex CLI, Cursor, Gemini CLI, and Windsurf.**
 
 <!-- mcp-name: io.github.getgrille/grille -->
 
@@ -33,7 +33,7 @@ Clone this repo and point your agent's skills path at the root directory. Each s
 |-------|---------|---------------|
 | [grille-filesystem](./grille-filesystem/SKILL.md) | "read file", "write file", "edit file", "search codebase", "find file", "search in file", "list directory", "copy file", "delete file", "diff", "append to" | `fs_read_file`, `fs_write_file`, `fs_str_replace`, `fs_append_file`, `fs_list_directory`, `fs_find`, `fs_search`, `fs_copy_file`, `fs_stat`, `fs_diff`, `fs_create_directory`, `fs_delete_file`, `fs_delete_directory` |
 | [grille-process](./grille-process/SKILL.md) | "run cargo build", "run git", "execute xcopy", "run npm", "compile", "build the project" | `process_run` |
-| [grille-powershell](./grille-powershell/SKILL.md) | "run Get-Process", "run cmdlet", "Test-NetConnection", "Get-Service", "ps_run" | `ps_run` |
+| [grille-powershell](./grille-powershell/SKILL.md) | "run Get-Process", "run cmdlet", "Test-NetConnection", "ps_run" | `ps_run` |
 | [grille-docker](./grille-docker/SKILL.md) | "docker ps", "start container", "stop container", "docker logs", "compose up", "docker exec" | `docker_ps`, `docker_logs`, `docker_inspect`, `docker_images`, `docker_stats`, `docker_start`, `docker_stop`, `docker_compose_*`, `docker_exec` |
 | [grille-sql](./grille-sql/SKILL.md) | "sql query", "select from", "insert into", "run migration", "describe table", "sql transaction", "explain query", "slow query" | `sql_query`, `sql_execute`, `sql_explain`, `sql_begin`, `sql_commit`, `sql_rollback`, `sql_list_tables`, `sql_describe` |
 | [grille-secrets](./grille-secrets/SKILL.md) | "secret not resolving", "configure AKV", "secret_ref", "{{secret:}}", "credential error" | Transparent (no direct tools — resolved via `{{secret:}}` refs) |
@@ -46,7 +46,7 @@ Clone this repo and point your agent's skills path at the root directory. Each s
 | [grille-registry](./grille-registry/SKILL.md) | "read registry", "write registry", "HKCU", "HKLM", "registry_read_value" | `registry_read_value`, `registry_list_key`, `registry_set_value`, `registry_delete_value` |
 | [grille-eventlog](./grille-eventlog/SKILL.md) | "event log", "windows events", "check for errors in event log", "Grille security events" | `eventlog_query` |
 | [grille-processes](./grille-processes/SKILL.md) | "what's running", "list processes", "kill process", "process tree", "wait for process", "CPU usage", "memory usage", "what spawned this", "snapshot processes", "what changed since snapshot" | `ps_list`, `ps_kill`, `ps_tree`, `ps_wait`, `ps_snapshot`, `ps_diff` |
-| [grille-git](./grille-git/SKILL.md) | "git status", "commit history", "git log", "show diff", "commit changes", "switch branch", "fetch from remote", "stash changes", "who wrote this line", "git blame", "per-line authorship", "which commit changed this" | `git_status`, `git_log`, `git_diff`, `git_branches`, `git_show`, `git_stash_list`, `git_commit`, `git_checkout`, `git_stash`, `git_stash_pop`, `git_fetch`, `git_remote`, `git_blame` |
+| [grille-git](./grille-git/SKILL.md) | "git status", "commit history", "git log", "show diff", "commit changes", "switch branch", "fetch from remote", "stash changes", "who wrote this line", "git blame", "per-line authorship", "which commit changed this" | `git_status`, `git_log`, `git_diff`, `git_branches`, `git_show`, `git_stash_list`, `git_commit`, `git_checkout`, `git_stash`, `git_stash_pop`, `git_fetch`, `git_remote`, `git_blame`, `git_push` |
 | [grille-networking](./grille-networking/SKILL.md) | "what process is holding port", "what's on port 5432", "who has port", "is port open", "check if port is open", "my IP address", "ping host", "is host reachable", "DNS lookup", "resolve hostname", "DNS cache", "why is DNS resolving stale", "active connections", "network adapters", "is the API up", "check health endpoint", "query REST API on localhost", "trigger webhook", "http post", "call api", "who owns this domain", "when does this domain expire", "domain registration", "whois", "nameservers" | `net_connections`, `net_adapters`, `net_ping`, `net_dns_lookup`, `net_port_check`, `net_http_get`, `net_http_post`, `net_whois`, `net_who_has_port`, `net_dns_cache` |
 | [grille-firewall](./grille-firewall/SKILL.md) | "firewall rules", "why is port blocked", "list firewall rules", "what's the default inbound policy", "firewall profile", "is Windows Firewall enabled" | `firewall_rules`, `firewall_profile` |
 | [grille-certs](./grille-certs/SKILL.md) | "is my TLS cert expiring", "check certificate expiry", "find certs expiring soon", "which root CAs are trusted", "is there a rogue CA installed", "cert store", "certificate thumbprint", "certificate SAN" | `cert_store` |
@@ -128,7 +128,7 @@ Every Grille tool exposes a human-readable title in the MCP manifest for display
 | `git_stash_pop` | Grille · Git · Stash Pop |
 | `git_remote` | Grille · Git · Remotes |
 | `git_fetch` | Grille · Git · Fetch |
-| `git_remote` | Grille · Git · Remotes |
+| `git_push` | Grille · Git · Push |
 | `net_connections` | Grille · Networking · Connections |
 | `net_adapters` | Grille · Networking · Adapters |
 | `net_ping` | Grille · Networking · Ping |
@@ -159,7 +159,7 @@ Grille is the local-machine layer. It handles everything that runs on your Windo
 
 - **Filesystem** — read, write, edit, search, diff, copy, soft-delete
 - **Process execution** — allowlisted executables, no shell intermediary, LOLBin protection
-- **PowerShell** — Constrained Language Mode, cmdlet allowlist, no sandbox escape
+- **PowerShell** — Constrained Language Mode and an exact-name cmdlet allowlist
 - **Docker** — container lifecycle, Compose stacks, exec with per-container allowlists
 - **SQL** — PostgreSQL and SQLite, transactions, row-safety limits
 - **Secrets** — Windows Credential Manager (DPAPI) and Azure Key Vault, never in Claude's context
@@ -169,7 +169,7 @@ Grille is the local-machine layer. It handles everything that runs on your Windo
 - **Registry** — read/write within scoped key allowlists, HKLM writes always denied
 - **Windows Event Log** — query system, application, and security channels
 - **Processes** — list all running processes with 17 fields (CPU%, memory, vendor, path, command line), kill with three-layer security protection, process tree, wait for exit, snapshot and diff
-- **Git** — structured git operations via libgit2: status, log, diff, branches, show, commit, checkout, stash, fetch. 3-12× more token-efficient than `process_run` + `git.exe`.
+- **Git** — structured git operations via libgit2: status, log, diff, branches, show, commit, checkout, stash, fetch, push after confirmation. 3-12× more token-efficient than `process_run` + `git.exe`.
 - **Networking** — active TCP/UDP connections with PID mapping, network adapters, ICMP ping, DNS lookup, TCP port check, allowlist-gated HTTP GET and POST with secret-ref header support, RDAP/WHOIS domain registration lookup via IANA bootstrap. Native Windows iphlpapi, no elevation required.
 - **System info** — OS display version (via RtlGetVersion), uptime, RAM usage, per-drive disk space, installed software inventory. Native Win32 APIs — no WMI, no subprocess, no elevation.
 - **WMI/CIM** — native COM `IWbemServices` queries with deny-by-default class allowlist. No PowerShell, no WMIC subprocess.

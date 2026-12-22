@@ -1,13 +1,13 @@
 ---
 name: grille-git
-description: "Use when performing git operations on a repository via Grille. WHEN: 'git status', 'what changed', 'commit history', 'git log', 'show diff', 'what files changed', 'commit these changes', 'switch branch', 'create branch', 'stash changes', 'fetch from remote', 'where does this repo push to', 'what is the origin URL', 'git remotes', 'who wrote this line', 'who last changed this', 'git blame', 'per-line authorship', 'which commit changed this', 'git_status', 'git_log', 'git_diff', 'git_branches', 'git_show', 'git_stash_list', 'git_commit', 'git_checkout', 'git_stash', 'git_stash_pop', 'git_fetch', 'git_remote', 'git_blame'. DO NOT USE WHEN: 'push to remote' (git push not supported — SSH agent OS limitation; use process_run with git.exe manually); 'clone a repository' (out of scope); 'merge or rebase' (interactive, not supported)."
+description: "Use when performing git operations on a repository via Grille. WHEN: 'git status', 'what changed', 'commit history', 'git log', 'show diff', 'what files changed', 'commit these changes', 'switch branch', 'create branch', 'stash changes', 'fetch from remote', 'where does this repo push to', 'what is the origin URL', 'git remotes', 'who wrote this line', 'who last changed this', 'git blame', 'per-line authorship', 'which commit changed this', 'git_status', 'git_log', 'git_diff', 'git_branches', 'git_show', 'git_stash_list', 'git_commit', 'git_checkout', 'git_stash', 'git_stash_pop', 'git_fetch', 'git_remote', 'git_blame', 'push this branch', 'git_push'. DO NOT USE WHEN: 'clone a repository' (out of scope); 'merge or rebase' (interactive, not supported)."
 ---
 
 ## Overview
 
-This skill covers Grille's Git module — 13 tools for structured git operations via libgit2 (no subprocess). Compared to `process_run` + `git.exe`: 1.8× more token-efficient on average, up to 20-25× on diffs. No subprocess spawn overhead. Structured data Claude can reason over rather than text to parse.
+This skill covers Grille's Git module — 14 tools for structured git operations via libgit2. Compared to `process_run` + `git.exe`: 1.8× more token-efficient on average, up to 20-25× on diffs. No subprocess spawn overhead. Structured data Claude can reason over rather than text to parse.
 
-All `path` parameters must be within `fs_allowed_paths`. Write tools require `git_write_enabled = true` in role config. `git push` is not implemented — SSH agent is inaccessible from the Grille subprocess context on Windows (OS limitation).
+All `path` parameters must be within `fs_allowed_paths`. Write tools require `git_write_enabled = true` in role config. `git_push` needs `git_push_enabled = true`, a separate switch.
 
 ## Tools
 
@@ -28,6 +28,9 @@ All `path` parameters must be within `fs_allowed_paths`. Write tools require `gi
 - `git_stash` — Stash working tree changes. `include_untracked=true` for new files.
 - `git_stash_pop` — Apply and remove a stash entry. Default `index=0`.
 - `git_fetch` — Fetch from remote without merging. Returns structured ref diff: updated branches (with commit count), new refs, pruned refs. Parameters: `remote` (default `"origin"`), `prune` (default false).
+
+**Push (requires `git_push_enabled = true`):**
+- `git_push` — Push a branch. The first call shows remote, branch and commits and pushes nothing. Show that to the user; only after they agree, call again with `authorized=true`. `main`, `master` and `release/*` can never be pushed. Parameters: `path`, `remote` (default `"origin"`), `branch` (default current).
 
 ## Patterns
 
@@ -103,6 +106,6 @@ grille:git_stash_pop path="C:\\dev\\myproject"
 ## ⛔ Common mistakes
 
 - **`summary_only=false` by default** — always start with summary; drill into specific files only when needed.
-- **Trying to push** — not supported. Use `process_run` with `git.exe` (if allowed) or push manually in a terminal.
+- **Passing `authorized=true` on the first `git_push`** — the user must see the summary and agree first.
 - **Forgetting `git_write_enabled = true`** — write tools return a clear config error if missing.
 - **Using `process_run` + `git.exe` for log/diff/status** — the git module is 3-12× more token-efficient. Prefer it.

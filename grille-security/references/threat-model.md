@@ -23,11 +23,12 @@ Grille enforces scope, not intent. An indirect prompt injection — malicious in
 **What Grille mitigates:**
 - Tight allowlists: injection can only use tools and paths the human explicitly configured
 - No self-elevation: injection cannot bootstrap to greater access (SD-001, SD-005)
-- CLM on PowerShell: blocks sandbox escape chains (SD-003)
+- PowerShell: exact-name cmdlet allowlist and CLM reduce what a script can do (SD-003); they do not contain it completely
 - Error messages never enumerate config: injection cannot use error responses for reconnaissance (SD-015)
 - Audit log: post-incident forensics always available
 
 **What Grille cannot mitigate:**
+- Programs the user allows that run code: interpreters, build tools, `bash` in WSL or a container. They have the user's full rights, and folder rules do not apply to them
 - Network egress via Anthropic's API itself (always-permitted `api.anthropic.com` — "Claudy Day" pattern)
 - Malicious tool chaining within permitted scope
 - Post-incident prevention (the log supports forensics, not prevention of within-scope actions)

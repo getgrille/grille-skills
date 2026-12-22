@@ -20,9 +20,9 @@
 ## License Verification
 
 - **Ed25519 signatures** — offline verification; private key never embedded in binary
-- **Trial and perpetual keys** — verified by signature alone, no network call
-- **Annual keys** — LemonSqueezy activation on first use, 30-day cache, 7-day grace on network failure
-- **No call-home on every startup** — the only outbound calls are activation (once) and AKV token refresh (if configured)
+- **Trial keys** — verified by signature alone, no network call
+- **Annual and perpetual keys** — each computer activates once with Grille's own licensing service and gets a signed token valid for up to 30 days. Grille renews it when 7 days or fewer are left, and keeps running up to 7 days past its end if the service can't be reached
+- **What is sent** — the license key and a hash of the Windows machine ID. No file paths, commands or tool output
 
 ## Audit Log Properties
 
@@ -44,6 +44,6 @@ Grille writes structured events for security-relevant actions:
 | 2002 | Process execution denied | ⚠ Review if unexpected |
 | 2004 | LOLBin blocked | 🚨 Investigate |
 | 2005 | Path traversal blocked | 🚨 Investigate |
-| Future 2006 | `ps_kill` of protected process denied | 🚨 Alert |
+| 2006 | `ps_kill` of protected process denied | 🚨 Alert |
 
 These events are queryable via `grille:eventlog_query source="Grille"` and by any SIEM connected to Windows Event Log.

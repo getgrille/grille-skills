@@ -9,14 +9,14 @@ This skill covers Grille's wsl module — run allowlisted commands inside a WSL 
 
 The command is spawned as:
 ```
-wsl.exe [--distribution <distro>] [--cd <working_dir>] -- <command> [args...]
+wsl.exe [--distribution <distro>] [--cd <working_dir>] --exec <command> [args...]
 ```
 
-No shell intermediary — arguments are passed directly. Shell operators (`|`, `&&`, `;`) are not supported in a single `wsl_run` call. For pipelines, use multiple calls where the output of one informs the next, or run a self-contained script file.
+No shell: arguments are passed as plain text. Pipes, `&&`, `;`, wildcards and `$VAR` are not interpreted, and programs found only through a shell profile's `PATH` (nvm, for example) need their full path. For multi-step work, make several calls.
 
 Allowed commands are configured per-role in `grille.toml` under `wsl_allowed_commands`. The first token of `command` must match an entry in that list.
 
-**WSL path note:** `working_dir` is a Linux path inside the WSL namespace (e.g. `/home/user/project`). Windows `fs_allowed_paths` do not apply here.
+**WSL path note:** `working_dir` is a Linux path inside the WSL namespace (e.g. `/home/user/project`). Windows `fs_allowed_paths` do not apply here, and WSL shows Windows drives under `/mnt/c`. Do not use `wsl_run` to reach Windows files; use the `fs_*` tools, which follow the user's folder rules.
 
 ## Tools
 
@@ -56,29 +56,21 @@ grille:wsl_run
   distro="Ubuntu"
 ```
 
-**Check what distributions are installed (via wsl.exe from process_run):**
-If wsl_run itself is failing and you need to diagnose WSL availability, use
-`process_run` with `executable="wsl.exe"` and `args=["--list", "--verbose"]`
-(requires `wsl.exe` in `process_allowed`).
+**Check what distributions are installed:** ask the user to run `wsl --list --verbose` in a console. Do not suggest adding `wsl.exe` to `process_allowed`: it can run any Linux command.
 
 ## Configuration
 
 ```toml
 [roles.developer]
 modules = ["wsl", ...]
-
-[roles.developer]
 wsl_allowed_commands = [
     "ls",
-    "cat",
-    "python3",
-    "cargo",
+    "uname",
     "git",
-    "bash",      # only if you need full shell access — be deliberate
 ]
 ```
 
-**Tip:** Keep the allowlist minimal. If you only need to run a specific script, allow `python3` or `bash` rather than every possible command. `bash` gives broader access — only add it if your use case requires it.
+**Tip:** Keep the allowlist minimal. `bash`, `sh`, `python3`, `sudo` and `env` can run any other command, so with one of them the list no longer limits anything.
 
 ## Output limits
 

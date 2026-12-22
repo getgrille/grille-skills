@@ -7,7 +7,7 @@ description: "Use when verifying tool calls completed, reviewing recent Grille a
 
 This skill covers `grille_audit` — Grille's always-available audit log reader. Apply it whenever Claude needs to confirm that a tool call actually completed, investigate a failure that returned an ambiguous result, or review security events such as denied operations, LOLBin blocks, and path traversal attempts.
 
-The audit log is a JSONL file written locally at `%APPDATA%\Grille\logs\grille-audit-YYYY-MM-DD.jsonl`. It is append-only and tamper-evident. Every tool call is logged — successful or not.
+The audit log is a JSONL file written locally at `%APPDATA%\Grille\logs\grille-audit-YYYY-MM-DD.jsonl`. Grille only appends to it, and Grille's own write tools cannot change it; programs running as the user can. Every tool call is logged — successful or not.
 
 ## Tools
 
@@ -35,7 +35,7 @@ grille:grille_audit tool="sql_query" limit=10
 ```
 grille:grille_audit result="error" limit=20
 → Review any DENY entries for pattern (wrong path, wrong executable, etc.)
-→ All denied ps_kill attempts (future) also appear here AND in Windows Event Log
+→ Denied ps_kill attempts also appear here AND in Windows Event Log
 ```
 
 **Review a full session's activity:**
