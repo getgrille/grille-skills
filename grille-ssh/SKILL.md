@@ -13,7 +13,7 @@ Remote hosts and their connection details (IP, user, identity file, allowed comm
 
 ## Tools
 
-- `ssh_run` — Execute an allowlisted command on a named remote SSH host. Returns stdout and stderr. Two modes: (1) **single**: `command` + optional `args`; (2) **compound**: `commands` array of full command strings, joined with `&&` and executed in a single SSH call — short-circuits on first failure. Each element's first token is validated against `allowed_commands`. Cannot mix `command` and `commands`.
+- `ssh_run` — Execute an allowlisted command on a named remote SSH host. Returns stdout and stderr. Two modes: (1) **single**: `command` + optional `args`; (2) **compound**: `commands` array of full command strings, joined with `&&` and executed in a single SSH call — short-circuits on first failure. Each element's first token is validated against `allowed_commands`. Elements cannot contain quotes, backslashes or shell operators; use single mode with `args` for those. Cannot mix `command` and `commands`.
 - `ssh_copy` — Copy a file to or from a named remote host via SCP. Supports upload (local → remote) and download (remote → local).
 
 ## Patterns
