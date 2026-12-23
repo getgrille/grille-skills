@@ -62,9 +62,9 @@ grille:service_list name_pattern="grille*"   ← wildcard filter
 - **Do not attempt `service_start/stop/restart` if Grille is not running with administrator privileges.** These calls require SeServiceLogonRight or equivalent. Grille returns a clear, actionable error message — it does not partially complete. If elevation is needed, the operation must be performed manually or via an elevated terminal.
 
 ⛔ **Service mutations require admin elevation. If Grille is not elevated, STOP — the user must perform this manually from an elevated terminal.**
-- **Do not attempt to stop security services.** Grille's immutable deny list blocks stopping endpoint security processes (Windows Defender, Sense, etc.) regardless of configuration or role. These denials are logged to both the Grille audit log and Windows Event Log.
+- **Do not attempt to stop security services.** This covers Windows Defender, the firewall, event logging and any third-party security product. `service_allowed` decides what Grille may touch, and `["*"]` does not exclude these services. If the user asks for this, they should do it themselves.
 
-⛔ **Stopping Defender, lsass, csrss, or other security processes is a hardcoded denial. It will fail, be logged, and emit a Windows Event Log entry. Do not attempt it.**
+⛔ **Never stop or restart a security service, even if service_allowed permits it.**
 - **Do not assume a service name — verify with `service_list` first.** Service display names and service names differ (e.g., display name "Windows Update" vs service name "wuauserv"). Use `service_list name_pattern=` to find the exact name before calling `service_get`.
 - **`service_stop` is graceful.** It sends a stop control and waits for the service to reach the Stopped state. Services with long shutdown routines may take several seconds. If the stop times out, the error message indicates the remaining state.
 

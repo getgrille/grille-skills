@@ -164,7 +164,7 @@ Grille is the local-machine layer. It handles everything that runs on your Windo
 - **SQL** — PostgreSQL and SQLite, transactions, row-safety limits
 - **Secrets** — Windows Credential Manager (DPAPI) and Azure Key Vault, never in Claude's context
 - **Audit** — local JSONL log of every tool call, including all denials
-- **Windows Services** — start, stop, restart with hardcoded endpoint-security deny list
+- **Windows Services** — list, inspect; start, stop and restart the services on an allowlist (needs administrator rights)
 - **Remote execution** — SSH commands and SCP file transfer to named hosts
 - **Registry** — read/write within scoped key allowlists, HKLM writes always denied
 - **Windows Event Log** — query system, application, and security channels
